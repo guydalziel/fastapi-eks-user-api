@@ -1,0 +1,32 @@
+# Python
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hatch/
+.venv/
+venv/
+build/
+dist/
+*.egg-info/
+
+# Local runtime configuration
+.env
+*.env
+!.env.example
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+crash.*.log
+
+# OS/editor noise
+.DS_Store
+.idea/
+.vscode/
+*.swp

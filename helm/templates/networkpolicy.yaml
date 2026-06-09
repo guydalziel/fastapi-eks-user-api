@@ -1,0 +1,23 @@
+{{- $networkPolicy := .Values.networkPolicy | default dict -}}
+{{- if eq (toString $networkPolicy.enabled) "true" }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "user-profile-service.fullname" . }}
+  labels:
+    {{- include "user-profile-service.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "user-profile-service.selectorLabels" . | nindent 6 }}
+  policyTypes:
+    {{- toYaml ($networkPolicy.policyTypes | default (list "Ingress" "Egress")) | nindent 4 }}
+  {{- with $networkPolicy.ingress }}
+  ingress:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with $networkPolicy.egress }}
+  egress:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+{{- end }}

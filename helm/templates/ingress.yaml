@@ -1,0 +1,33 @@
+{{- with .Values.ingress }}
+{{- if ne .enabled false }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "user-profile-service.fullname" $ }}
+  labels:
+    {{- include "user-profile-service.labels" $ | nindent 4 }}
+  {{- with .annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with .className }}
+  ingressClassName: {{ . | quote }}
+  {{- end }}
+  rules:
+    {{- range .hosts }}
+    - host: {{ .host | quote }}
+      http:
+        paths:
+          {{- range .paths }}
+          - path: {{ .path | default "/" | quote }}
+            pathType: {{ .pathType | default "Prefix" }}
+            backend:
+              service:
+                name: {{ include "user-profile-service.fullname" $ | quote }}
+                port:
+                  name: {{ (index $.Values.service.ports 0).name | quote }}
+          {{- end }}
+    {{- end }}
+{{- end }}
+{{- end }}

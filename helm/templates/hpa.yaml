@@ -1,0 +1,35 @@
+{{- with .Values.autoscaling }}
+{{- if ne .enabled false }}
+{{- $minReplicas := .minReplicas | default 2 -}}
+{{- $maxReplicas := .maxReplicas | default 6 -}}
+{{- if gt (int $minReplicas) (int $maxReplicas) }}
+{{- fail "autoscaling.minReplicas must be less than or equal to autoscaling.maxReplicas" }}
+{{- end }}
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ include "user-profile-service.fullname" $ }}
+  labels:
+    {{- include "user-profile-service.labels" $ | nindent 4 }}
+spec:
+  minReplicas: {{ $minReplicas }}
+  maxReplicas: {{ $maxReplicas }}
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ include "user-profile-service.fullname" $ | quote }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ .targetCPUUtilizationPercentage | default 70 }}
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: {{ .targetMemoryUtilizationPercentage | default 75 }}
+{{- end }}
+{{- end }}

@@ -1,0 +1,90 @@
+{{- $autoscaling := .Values.autoscaling | default dict -}}
+{{- $autoscalingEnabled := and $autoscaling (ne (toString $autoscaling.enabled) "false") -}}
+{{- $container := .Values.container | default dict -}}
+{{- $image := get $container "image" | default dict -}}
+{{- $probes := get $container "probes" | default dict -}}
+{{- $writableTmp := get $container "writableTmp" | default dict -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "user-profile-service.fullname" . }}
+  labels:
+    {{- include "user-profile-service.labels" . | nindent 4 }}
+spec:
+  {{- if not $autoscalingEnabled }}
+  replicas: {{ .Values.replicaCount | default 2 }}
+  {{- end }}
+  revisionHistoryLimit: 3
+  progressDeadlineSeconds: 600
+  minReadySeconds: 5
+  selector:
+    matchLabels:
+      {{- include "user-profile-service.selectorLabels" . | nindent 6 }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 1
+  template:
+    metadata:
+      labels:
+        {{- include "user-profile-service.selectorLabels" . | nindent 8 }}
+    spec:
+      serviceAccountName: {{ include "user-profile-service.serviceAccountName" . }}
+      automountServiceAccountToken: true
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: {{ default (include "user-profile-service.name" .) (get $container "name") | trunc 63 | trimSuffix "-" }}
+          image: {{ include "user-profile-service.image" . | quote }}
+          imagePullPolicy: {{ get $image "pullPolicy" | default "IfNotPresent" }}
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          {{- with get $container "ports" }}
+          ports:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with get $container "env" }}
+          env:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with get $container "resources" }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          {{- with get $probes "startup" }}
+          {{- if ne .enabled false }}
+          startupProbe:
+            {{- include "user-profile-service.probe" . | nindent 12 }}
+          {{- end }}
+          {{- end }}
+          {{- with get $probes "readiness" }}
+          {{- if ne .enabled false }}
+          readinessProbe:
+            {{- include "user-profile-service.probe" . | nindent 12 }}
+          {{- end }}
+          {{- end }}
+          {{- with get $probes "liveness" }}
+          {{- if ne .enabled false }}
+          livenessProbe:
+            {{- include "user-profile-service.probe" . | nindent 12 }}
+          {{- end }}
+          {{- end }}
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: {{ $writableTmp.sizeLimit | default "64Mi" | quote }}

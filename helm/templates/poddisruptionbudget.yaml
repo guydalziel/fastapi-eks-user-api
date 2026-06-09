@@ -1,0 +1,14 @@
+{{- $podDisruptionBudget := .Values.podDisruptionBudget | default dict -}}
+{{- if ne (toString $podDisruptionBudget.enabled) "false" }}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "user-profile-service.fullname" . }}
+  labels:
+    {{- include "user-profile-service.labels" . | nindent 4 }}
+spec:
+  minAvailable: {{ $podDisruptionBudget.minAvailable | default 1 }}
+  selector:
+    matchLabels:
+      {{- include "user-profile-service.selectorLabels" . | nindent 6 }}
+{{- end }}

@@ -1,0 +1,66 @@
+commonLabels:
+  app.kubernetes.io/part-of: user-profile
+
+container:
+  image:
+    repository: user-profile-service
+
+  ports:
+    - name: http
+      containerPort: 8000
+
+  env:
+    - name: AWS_REGION
+      value: us-east-1
+    - name: USER_TABLE
+      value: sample-user-data
+    - name: USER_BUCKET
+      value: sample-user-images
+    - name: API_BEARER_TOKEN_SECRET_NAME
+      value: example/user-profile-service/api-bearer-token
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+  probes:
+    startup:
+      httpGet:
+        path: /livez
+        port: http
+    readiness:
+      httpGet:
+        path: /readyz
+        port: http
+    liveness:
+      httpGet:
+        path: /livez
+        port: http
+
+# Autoscaling
+
+autoscaling:
+  minReplicas: 2
+  maxReplicas: 6
+
+# Networking
+
+service:
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+
+ingress:
+  className: alb
+  hosts:
+    - host: profiles.api.example.com
+      paths:
+        - path: /
+
+networkPolicy:
+  enabled: false

@@ -1,0 +1,30 @@
+deploy = {
+  environment = "sandbox"
+  profile     = "sandbox"
+  region      = "us-east-1"
+}
+
+db_table = {
+  name     = "sample-user-data"
+  hash_key = "id"
+
+  key_attributes = {
+    id = "S"
+  }
+}
+
+s3_bucket = {
+  name       = "sample-user-images"
+  versioning = true
+}
+
+secret = {
+  name = "example/user-profile-service/api-bearer-token"
+}
+
+access_role = {
+  name                 = "user-profile-service-access"
+  cluster_name         = "REPLACE_ME"
+  kubernetes_namespace = "default"
+  service_account_name = "user-profile-service"
+}
