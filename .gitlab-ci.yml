@@ -1,0 +1,39 @@
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - when: never
+
+stages:
+  - test
+  - validate
+
+python:
+  stage: test
+  image: python:3.12
+  before_script:
+    - cd python
+    - python -m pip install hatch
+  script:
+    - hatch run test
+
+terraform:
+  stage: validate
+  image:
+    name: hashicorp/terraform:1.10.0
+    entrypoint: [""]
+  before_script:
+    - cd terraform
+  script:
+    - terraform fmt -check -recursive
+    - terraform init -backend=false
+    - terraform validate
+
+helm:
+  stage: validate
+  image:
+    name: alpine/helm:latest
+    entrypoint: [""]
+  script:
+    - helm lint helm
+    - helm template review helm
