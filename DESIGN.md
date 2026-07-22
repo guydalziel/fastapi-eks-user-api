@@ -6,7 +6,7 @@ This document explains how `python/user_profile_service` works, the principal de
 
 - Demonstrate end-to-end delivery of:
   - Python application container
-    - Expose operational behaviours needed for containerised deployment, including structured configuration, fail-fast startup, and explicit health checks.
+    - Expose operational behaviours needed for containerized deployment, including structured configuration, fail-fast startup, and explicit health checks.
   - Terraform IaC infrastructure
     - Default to secure defaults and runtime settings where practical, including private S3, IRSA, server-side encryption, and point-in-time recovery.
   - Helm-deployed Kubernetes workloads

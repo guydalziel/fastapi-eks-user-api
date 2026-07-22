@@ -19,8 +19,8 @@ Keep values focused on application differences:
 - `container.image.repository` points at the built application image.
 - `container.ports` and `service.ports` expose the app.
 - `container.env` supplies Kubernetes `EnvVar` entries by name and value.
-- `container.resources` and `container.probes` tune container runtime behavior.
-- `autoscaling`, `service`, `ingress`, and `networkPolicy` tune workload and networking behavior.
+- `container.resources` and `container.probes` tune container runtime behaviour.
+- `autoscaling`, `service`, `ingress`, and `networkPolicy` tune workload and networking behaviour.
 
 Chart policy defaults live in the templates: rolling update strategy, security contexts, writable `/tmp`, service account creation, image pull policy, and PDB defaults.
 

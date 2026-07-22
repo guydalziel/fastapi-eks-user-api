@@ -22,7 +22,7 @@ The architecture covers the following capability areas:
 
 | Capability         | Requirement                                                                         | Status  | Evidence                                                                                                                                                     |
 |--------------------|-------------------------------------------------------------------------------------|---------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **API**            | `GET /users` returns normalised user records                                        | met     | FastAPI route with Pydantic response model; DynamoDB `Scan` with strict serialisation                                                                        |
+| **API**            | `GET /users` returns normalized user records                                        | met     | FastAPI route with Pydantic response model; DynamoDB `Scan` with strict serialization                                                                        |
 | **API**            | `POST /user` accepts multipart form data, validates avatar, and creates user record | met     | FastAPI multipart handler; content-type and binary signature validation; S3 upload with server-generated key                                                 |
 | **Persistence**    | User metadata stored in DynamoDB                                                    | met     | Terraform provisions table with `PAY_PER_REQUEST`, SSE, and PITR; application writes on `POST /user`                                                         |
 | **Object storage** | Avatar images stored in S3                                                          | met     | Terraform provisions private bucket with versioning and blocked public access; application uploads via generated key                                         |
@@ -75,14 +75,14 @@ For the full threat model and architectural trade-offs, see [`DESIGN.md`](DESIGN
 
 Prioritised by operational risk and user impact.
 
-### Immediate — data integrity and security
+### Immediate: data integrity and security
 
 | Priority | Gap                         | Current state                                                                                      | Production path                                                                                       |
 |----------|-----------------------------|----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------|
 | P1       | **Avatar delivery**         | API returns canonical S3 URLs; bucket is private, so URLs are non-functional for anonymous clients | Add presigned URL generation or CloudFront with Origin Access Control                                 |
 | P1       | **Authentication strength** | Single shared bearer token acceptable for service-to-service or internal tooling                   | Replace with OAuth2, JWT, or API Gateway authorisers; or move to workload-level mTLS where applicable |
 
-### Short-term — scalability and reliability
+### Short-term: scalability and reliability
 
 | Priority | Gap                  | Current state                                         | Production path                                                                                                          |
 |----------|----------------------|-------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------|
@@ -91,7 +91,7 @@ Prioritised by operational risk and user impact.
 | P2       | **Testing**          | Unit tests and static validation only                 | Add integration tests against LocalStack or a real AWS sandbox environment                                               |
 | P2       | **Observability**    | Standard logging; no structured metrics or tracing    | Add Prometheus `/metrics`, JSON-structured logs with correlation IDs, and OpenTelemetry instrumentation                  |
 
-### Medium-term — delivery automation and governance
+### Medium-term: delivery automation and governance
 
 | Priority | Gap                  | Current state                              | Production path                                                                                                            |
 |----------|----------------------|--------------------------------------------|----------------------------------------------------------------------------------------------------------------------------|

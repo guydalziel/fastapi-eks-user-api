@@ -1,8 +1,8 @@
 # User API Reference Architecture
 
-`user-api-ref-arch` is a reference architecture for production-grade deployments of containerised applications on AWS EKS.
+`user-api-ref-arch` is a reference architecture for production-grade deployments of containerized applications on AWS EKS.
 
-It contains a containerised Python FastAPI application, Terraform IaC infrastructure, Helm deployment for Kubernetes, and CI validation.
+It contains a containerized Python FastAPI application, Terraform IaC infrastructure, Helm deployment for Kubernetes, and CI validation.
 
 ## What the architecture demonstrates
 
@@ -15,7 +15,7 @@ It contains a containerised Python FastAPI application, Terraform IaC infrastruc
 
 1. The application loads runtime configuration from environment variables, and fails fast if required values are not provided.
 2. `POST /user`: create user profile. Validates image uploads, stores them in S3, and persists user data to DynamoDB.
-3. `GET /users` list user profiles. Returns normalised user data from DynamoDB.
+3. `GET /users` list user profiles. Returns normalized user data from DynamoDB.
 4. `/livez` endpoint for Kubernetes liveness check. No dependencies and returns 200 immediately.
 5. `/readyz` endpoint for Kubernetes readiness check. Success depends on verifying the configured DynamoDB table exists and is `ACTIVE`.
 
