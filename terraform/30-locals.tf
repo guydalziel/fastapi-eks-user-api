@@ -18,8 +18,8 @@ locals {
   )
 
   common_tags = {
-    ManagedBy   = "terraform"
-    Environment = var.deploy.environment
-    Project     = "user-profile-service"
+    managed-by  = "terraform"
+    environment = var.deploy.environment
+    project     = "user-profile-service"
   }
 }
