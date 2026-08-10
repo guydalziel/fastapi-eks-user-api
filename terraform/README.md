@@ -13,7 +13,7 @@ Use this directory to provision the AWS resources required by `user-profile-serv
 
 ## How to use it
 
-1. Replace the placeholder backend values in [`02-backend.tf`](02-backend.tf).
+1. Replace the placeholder backend values in [`10-backend.tf`](10-backend.tf).
 2. Copy [`terraform.tfvars.example`](terraform.tfvars.example) to `terraform.tfvars` and update it with real environment values.
 3. Run:
 
