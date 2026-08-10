@@ -19,13 +19,19 @@ variables:
   TF_IN_AUTOMATION: "true"
   TF_PLUGIN_CACHE_DIR: "$CI_PROJECT_DIR/.terraform.d/plugin-cache"
 
+# pyproject declares requires-python = ">=3.10", so the matrix covers the floor
+# as well as the current release. Testing one version leaves the floor unproven.
 python:
   stage: validate
-  image: python:3.12
+  image: python:${PYTHON_VERSION}
+  parallel:
+    matrix:
+      - PYTHON_VERSION: ["3.10", "3.11", "3.12", "3.13"]
   cache:
     key:
       files:
         - python/pyproject.toml
+      prefix: "python-${PYTHON_VERSION}"
     paths:
       - .cache/pip/
   before_script:
@@ -42,7 +48,7 @@ terraform:
   cache:
     key:
       files:
-        - terraform/00-versions.tf
+        - terraform/00-providers.tf
     paths:
       - .terraform.d/plugin-cache/
   before_script:
