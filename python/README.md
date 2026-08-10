@@ -70,6 +70,16 @@ The test suite covers:
 - auth enforcement and validation failures
 - configuration loading from direct environment variables
 - configuration loading from AWS Secrets Manager
+- `Scan` pagination across `LastEvaluatedKey`, and the response-model strictness that fails a listing on one
+  bad record (`test_wrappers.py`)
+- the package version, and its agreement with `pyproject.toml` (`test_package.py`)
+- syntax compatibility with the declared Python 3.10 floor (`test_python310_compatibility.py`)
+
+Every AWS interaction is mocked. Nothing in this suite proves an IAM policy, an IRSA trust relationship, or
+network reachability. See "Test tiers and untested assumptions" in [../SPEC.md](../SPEC.md).
+
+CI runs the suite on Python 3.10, 3.11, 3.12, and 3.13, which are the versions `requires-python = ">=3.10"`
+admits and that are currently supported upstream.
 
 ## Container design
 
@@ -103,7 +113,9 @@ README.md
 
 ## Known limitations
 
-- `GET /users` uses DynamoDB `Scan`.
+- `GET /users` uses DynamoDB `Scan` and returns the whole table. It paginates internally, so results are
+  complete, but response size and read cost are unbounded and there is no caller-facing pagination.
+- One stored record that fails model validation fails the entire listing with `500`.
 - `email` uniqueness is not enforced.
-- `avatar_url` points to a bucket that is private by default in Terraform.
+- `avatar_url` points to a bucket that is private by default in Terraform, and is stored in each record.
 - The service does not yet expose metrics or tracing.

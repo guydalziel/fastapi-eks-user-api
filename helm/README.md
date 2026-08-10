@@ -24,6 +24,26 @@ Keep values focused on application differences:
 
 Chart policy defaults live in the templates: rolling update strategy, security contexts, writable `/tmp`, service account creation, image pull policy, and PDB defaults.
 
+For every value's default, range, and effect, see [`../OPERATIONS.md`](../OPERATIONS.md).
+
+## What the committed values do not include
+
+`values.yaml` is a working example, not a deployable configuration. Two things must come from the Terraform
+`helm_values` output before the chart will function:
+
+- `serviceAccount.annotations` carrying `eks.amazonaws.com/role-arn`. Without it the pod has no AWS
+  identity and readiness fails on every replica.
+- The real table name, bucket name, secret name, and registry URL, which the committed values only
+  placeholder.
+
+`ingress.hosts[].host` is also a placeholder (`profiles.api.example.com`).
+
+## NetworkPolicy warning
+
+`networkPolicy.enabled=true` with no `egress` rules denies all egress and breaks the service, because
+`policyTypes` defaults to both directions. Supply ingress and egress rules together. See
+[`../SECURITY.md`](../SECURITY.md).
+
 ## Environment Variables
 
 `container.env` is rendered directly into the container spec:

@@ -24,12 +24,22 @@ It contains a containerized Python FastAPI application, Terraform IaC infrastruc
 - [`python/`](python/README.md): FastAPI application, tests, packaging, and container build
 - [`terraform/`](terraform/README.md): IaC code for required AWS resources, IAM policies, and IRSA wiring
 - [`helm/`](helm/README.md): Chart for Kubernetes deployment, service account, service, ingress, HPA, PDB, and optional NetworkPolicy
-- [`SPEC.md`](SPEC.md): Solution requirements, delivery status, and production gaps
-- [`DESIGN.md`](DESIGN.md): API contract, data flow, security choices, and trade-offs
+- [`SPEC.md`](SPEC.md): Solution requirements, delivery status, test tiers, and production gaps
+- [`DESIGN.md`](DESIGN.md): API contract, data flow, failure domains, and trade-offs
+- [`SECURITY.md`](SECURITY.md): Threat model, trust boundaries, network exposure, and secrets
+- [`OPERATIONS.md`](OPERATIONS.md): Deployment, rollback, configuration reference, and teardown
+- [`TROUBLESHOOTING.md`](TROUBLESHOOTING.md): Symptom-indexed diagnostics and escalation
+
+## Status
+
+This is a reference implementation, not an operated service. Nothing here has run against real AWS or a
+real cluster. Every AWS interaction is exercised against mocks, and the Terraform and Helm gates are static
+only. Read "Test tiers and untested assumptions" in [`SPEC.md`](SPEC.md) before adopting any part of it.
 
 ## Quick start
 
-Review the repository locally without an AWS account:
+Review the repository locally without an AWS account. Run these from the repository root, in order; each
+block assumes the working directory the previous one left:
 
 ```bash
 # Python tests
@@ -38,10 +48,12 @@ cd python && hatch run test
 # Terraform validation
 cd ../terraform && terraform init -backend=false && terraform validate
 
-# Helm linting and template review
-cd ../
+# Helm linting and template rendering. "review" is the release name, not a subcommand.
+cd ..
 helm lint helm
 helm template review helm
 ```
 
-For local service execution, see [python/README.md](python/README.md).
+For local service execution, see [python/README.md](python/README.md). To deploy for real, see
+[OPERATIONS.md](OPERATIONS.md) — a `helm install` using only the committed `values.yaml` will not work,
+because the IRSA annotation comes from Terraform.
