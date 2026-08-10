@@ -18,13 +18,27 @@ class DynamoDBTable:
         ).Table(settings.user_table)
 
     def get_users(self) -> list[dict[str, Any]]:
-        """Read users from DynamoDB."""
-        response = self.table.scan()
-        # Response validation keeps the API contract strict even if table contents drift.
-        return [
-            User.model_validate(item).model_dump(mode="json")
-            for item in response.get("Items", [])
-        ]
+        """Read every user from DynamoDB.
+
+        Scan returns at most 1 MB of items per call. A single call therefore
+        truncates any table larger than that and reports success, so follow
+        LastEvaluatedKey to the end rather than trusting the first page.
+        """
+        users: list[dict[str, Any]] = []
+        scan_kwargs: dict[str, Any] = {}
+
+        while True:
+            response = self.table.scan(**scan_kwargs)
+            # Response validation keeps the API contract strict even if table contents drift.
+            users.extend(
+                User.model_validate(item).model_dump(mode="json")
+                for item in response.get("Items", [])
+            )
+
+            last_key = response.get("LastEvaluatedKey")
+            if not last_key:
+                return users
+            scan_kwargs["ExclusiveStartKey"] = last_key
 
     def create_user(self, user: User) -> dict[str, Any]:
         """Write validated user object to DynamoDB."""
